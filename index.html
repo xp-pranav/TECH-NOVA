@@ -1,25 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TECHNOVA 2026 — INNOVATE. BUILD. COMPETE. | ITM Skills University</title>
-  <meta name="description" content="TECHNOVA 2026 — The experimental technology festival at ITM Skills University, Navi Mumbai. 15 December 2026. CodeStorm, AI Innovators, RoboWars." />
+  <meta name="description" content="TECHNOVA 2026 — Interactive Neo-Brutalist technology festival at ITM Skills University, Navi Mumbai. 15 December 2026. CodeStorm, AI Innovators, RoboWars." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Custom Cursor (Desktop only) -->
+  <!-- Tactile Cursor Reticle (Desktop fine pointer only) -->
   <div class="cursor-dot" aria-hidden="true"></div>
   <div class="cursor-follower" aria-hidden="true">
     <span class="cursor-label">EXPLORE</span>
   </div>
 
-  <!-- Top Scroll Progress Indicator -->
+  <!-- GPU Scroll Progress Indicator -->
   <div class="scroll-progress-wrap" aria-hidden="true">
     <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Neo-Brutalist Toast Notification Stack -->
+  <div class="toast-viewport" id="toastViewport" aria-live="polite" aria-relevant="additions"></div>
+
+  <!-- Confetti Layer -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Instant Command Palette (⌘K / Ctrl+K) -->
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-dialog">
+      <div class="cmd-head">
+        <span class="flag-badge" style="padding: 4px 12px;">CMD</span>
+        <label for="cmdInput" class="sr-only">Search commands</label>
+        <input type="text" id="cmdInput" class="cmd-input" placeholder="Jump to arena, toggle theme, fire gust, mint pass..." autocomplete="off" />
+        <button type="button" class="utility-btn" id="cmdCloseBtn">ESC</button>
+      </div>
+      <ul class="cmd-list" id="cmdList" role="listbox" aria-label="Available commands"></ul>
+      <div class="cmd-foot">
+        <span>↑↓ Navigate • Enter Run</span>
+        <span>TECHNOVA® 2026 Quick Jump</span>
+      </div>
+    </div>
   </div>
 
   <!-- Sticky Navigation -->
@@ -27,7 +50,7 @@
     <div class="container nav-inner">
       <a href="#home" class="nav-brand" data-cursor="HOME">
         <svg class="brand-mini-flag" viewBox="0 0 36 24" aria-hidden="true">
-          <rect x="0" y="0" width="4" height="24" fill="#171717" />
+          <rect x="0" y="0" width="4" height="24" fill="currentColor" />
           <path d="M4 2 L34 2 L27 9 L34 16 L4 16 Z" fill="#465CFF" stroke="#171717" stroke-width="2" />
           <circle cx="15" cy="9" r="3" fill="#D9FF43" />
         </svg>
@@ -35,177 +58,263 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#home" class="nav-link is-active" data-section="home" data-cursor="HOME">HOME</a>
-        <a href="#about" class="nav-link" data-section="about" data-cursor="READ">ABOUT</a>
-        <a href="#activities" class="nav-link" data-section="activities" data-cursor="EXPLORE">ACTIVITIES</a>
+        <a href="#home" class="nav-link is-active" data-section="home" data-cursor="HOME">Home</a>
+        <a href="#about" class="nav-link" data-section="about" data-cursor="BENTO">Bento Lab</a>
+        <a href="#activities" class="nav-link" data-section="activities" data-cursor="PLAY">Arenas</a>
+        <a href="#register" class="nav-link" data-section="register" data-cursor="MINT">Pass Forge</a>
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="utility-btn" id="cmdOpenBtn" title="Open Command Palette (Cmd/Ctrl+K)" data-cursor="CMD">
+          <span>⌘K</span>
+          <span class="utility-btn-label">Cmd</span>
+        </button>
+
+        <button type="button" class="utility-btn" id="themeToggleBtn" aria-pressed="false" title="Switch Paper or Night Lab contrast" data-cursor="THEME">
+          <span aria-hidden="true">◐</span>
+          <span class="utility-btn-label" id="themeLabel">Paper</span>
+        </button>
+
+        <button type="button" class="utility-btn" id="soundToggleBtn" aria-pressed="false" title="Toggle Web Audio synth clicks" data-cursor="AUDIO">
+          <span aria-hidden="true">♪</span>
+          <span class="utility-btn-label" id="soundLabel">SFX Off</span>
+        </button>
+
         <div class="flag-btn-wrap nav-cta-desktop" data-magnetic>
-          <a href="#register" class="flag-btn flag-btn--nav" data-cursor="REGISTER">
-            <span>REGISTER</span>
+          <a href="#register" class="flag-btn flag-btn--nav" data-cursor="MINT">
+            <span>Claim Pass</span>
             <span class="arrow-icon" aria-hidden="true">↗</span>
           </a>
         </div>
+
         <button type="button" class="mobile-menu-toggle" id="mobileMenuOpen" aria-expanded="false" aria-controls="mobileNavOverlay">
-          <span>MENU</span>
+          <span>Menu</span>
           <span aria-hidden="true">☰</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Full-Screen Mobile Navigation Overlay -->
+  <!-- Full-Screen Mobile Navigation Drawer -->
   <div class="mobile-nav-overlay" id="mobileNavOverlay" role="dialog" aria-modal="true" aria-label="Mobile Navigation" aria-hidden="true">
     <div class="mobile-nav-top">
       <span style="font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem;">TECHNOVA® // 2026</span>
-      <button type="button" class="mobile-close-btn" id="mobileMenuClose">CLOSE ✕</button>
+      <button type="button" class="mobile-close-btn" id="mobileMenuClose">Close ✕</button>
     </div>
 
     <nav class="mobile-nav-links" aria-label="Mobile Menu Links">
       <a href="#home" class="mobile-nav-item" data-mobile-link>
-        <span class="num">01</span><span>HOME</span>
+        <span class="num">01</span><span>Home</span>
       </a>
       <a href="#about" class="mobile-nav-item" data-mobile-link>
-        <span class="num">02</span><span>ABOUT</span>
+        <span class="num">02</span><span>Bento Lab</span>
       </a>
       <a href="#activities" class="mobile-nav-item" data-mobile-link>
-        <span class="num">03</span><span>ACTIVITIES</span>
+        <span class="num">03</span><span>Arenas</span>
       </a>
       <a href="#register" class="mobile-nav-item" data-mobile-link style="color: var(--acid-lime);">
-        <span class="num">04</span><span>REGISTER ↗</span>
+        <span class="num">04</span><span>Pass Forge ↗</span>
       </a>
     </nav>
 
     <div class="mobile-nav-footer">
-      <span>15 DECEMBER 2026</span>
-      <span>ITM SKILLS UNIVERSITY</span>
+      <span>15 December 2026 • ITM Skills University</span>
+      <button type="button" class="flag-mode-pill" id="mobileThemeBtn">Switch Theme</button>
     </div>
   </div>
 
   <main>
     <!-- =======================================================================
-         HERO SECTION — ASYMMETRIC BENTO COMPOSITION
+         HERO SECTION — ASYMMETRIC INTERACTIVE BENTO MATRIX
          ======================================================================= -->
     <section class="hero-section" id="home" data-observe-section="home">
       <div class="container">
-        <div class="hero-bento">
+        <div class="hero-bento" id="heroBento">
 
-          <!-- Draggable Decorative Festival Stickers (Desktop) -->
+          <!-- Draggable Constrained Stickers -->
           <div class="draggable-sticker sticker-hero-1" data-draggable data-cursor="DRAG" title="Drag sticker">
-            <svg width="86" height="86" viewBox="0 0 90 90" aria-hidden="true">
+            <svg width="82" height="82" viewBox="0 0 90 90" aria-hidden="true">
               <polygon points="45,4 56,28 84,22 66,44 86,66 57,63 45,86 33,63 4,66 24,44 6,22 34,28" fill="#D9FF43" stroke="#171717" stroke-width="3" />
               <text x="45" y="49" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="12" fill="#171717">EXP-26</text>
             </svg>
           </div>
 
-          <div class="draggable-sticker sticker-hero-2" data-draggable data-cursor="DRAG" title="Drag flag sticker">
-            <svg width="108" height="44" viewBox="0 0 110 44" aria-hidden="true">
+          <div class="draggable-sticker sticker-hero-2" data-draggable data-cursor="DRAG" title="Drag sticker">
+            <svg width="106" height="42" viewBox="0 0 110 44" aria-hidden="true">
               <path d="M2 2 L106 2 L92 22 L106 42 L2 42 Z" fill="#FF7448" stroke="#171717" stroke-width="3" />
               <text x="46" y="27" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="11" fill="#171717">LAB // 01</text>
             </svg>
           </div>
 
-          <!-- Cell 1: Oversized Editorial Title -->
-          <div class="hero-title-cell">
+          <div class="draggable-sticker sticker-hero-3" data-draggable data-cursor="DRAG" title="Drag sticker">
+            <svg width="68" height="68" viewBox="0 0 70 70" aria-hidden="true">
+              <circle cx="35" cy="35" r="31" fill="#B9A5FF" stroke="#171717" stroke-width="3" />
+              <text x="35" y="32" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="10" fill="#171717">15 DEC</text>
+              <text x="35" y="46" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="10" fill="#171717">ISU-NM</text>
+            </svg>
+          </div>
+
+          <!-- Cell 1: Oversized Editorial Title + Wireframe/Blueprint Toggles -->
+          <div class="hero-title-cell swiss-crosshair">
             <div class="hero-kicker-row">
-              <span class="flag-badge">INNOVATE. BUILD. COMPETE.</span>
-              <span class="hero-tech-coords">19.0330° N / 73.0297° E</span>
+              <span class="flag-badge">Innovate. Build. Compete.</span>
+              <div class="hero-kicker-tools">
+                <span class="hero-tech-coords tabular">19.0330° N / 73.0297° E</span>
+                <button type="button" class="blueprint-toggle" id="wireframeToggleBtn" aria-pressed="false" data-cursor="TYPE">
+                  Wireframe Type
+                </button>
+                <button type="button" class="blueprint-toggle" id="blueprintToggleBtn" aria-pressed="false" data-cursor="GRID">
+                  Blueprint Grid
+                </button>
+              </div>
             </div>
 
-            <h1 class="hero-display-title">
+            <h1 class="hero-display-title" id="heroDisplayTitle">
               <span class="hero-word">
-                <span class="hero-word-inner hero-word-interactive" data-reveal-tag="CODE + SYSTEMS" data-cursor="VIEW">TECH</span>
+                <span class="hero-word-inner hero-word-interactive" data-cursor="CODE">
+                  <span class="hero-word-glyph">TECH</span>
+                  <span class="hero-word-tag">Code + Systems</span>
+                </span>
               </span>
               <span class="hero-word">
-                <span class="hero-word-inner hero-word-interactive" data-reveal-tag="AI + ROBOTICS" data-cursor="VIEW">NOVA</span>
+                <span class="hero-word-inner hero-word-interactive" data-cursor="AI+BOTS">
+                  <span class="hero-word-glyph">NOVA</span>
+                  <span class="hero-word-tag">AI + Robotics</span>
+                </span>
               </span>
               <span class="hero-word">
-                <span class="hero-word-inner hero-word--2026 hero-word-interactive" data-reveal-tag="EDITION 01" data-cursor="VIEW">2026</span>
+                <span class="hero-word-inner hero-word--2026 hero-word-interactive" data-cursor="15 DEC">
+                  <span class="hero-word-glyph">2026</span>
+                  <span class="hero-word-tag">ITM Skills Univ.</span>
+                </span>
               </span>
             </h1>
 
             <div class="hero-tagline-row">
-              <p class="hero-tagline">THE FUTURE IS BUILT BY THOSE WHO EXPERIMENT.</p>
-              <div class="flag-btn-wrap" data-magnetic>
-                <a href="#register" class="flag-btn" data-cursor="REGISTER">
-                  <span>CLAIM PASS</span>
-                  <span class="arrow-icon" aria-hidden="true">↗</span>
+              <p class="hero-tagline">The future is built by those who experiment.</p>
+              <div class="hero-cta-group">
+                <div class="flag-btn-wrap" data-magnetic>
+                  <a href="#register" class="flag-btn" data-cursor="MINT">
+                    <span>Claim Pass</span>
+                    <span class="arrow-icon" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <a href="#activities" class="brutal-ghost-btn" data-cursor="PLAY">
+                  <span>Play Arenas</span>
+                  <span aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
           </div>
 
-          <!-- Cell 2: Oversized Waving Interactive SVG Flag -->
-          <div class="hero-flag-cell" id="heroFlagCell" data-cursor="INTERACT">
+          <!-- Cell 2: Wind-Tunnel Signature Flag Module -->
+          <div class="hero-flag-cell" id="heroFlagCell" data-cursor="GUST">
             <div class="hero-flag-grid-bg" aria-hidden="true"></div>
             <div class="hero-flag-header">
-              <span>SIGNATURE BANNER // TN-26</span>
-              <span id="flagWaveLabel">WAVE: LIVE</span>
+              <span>Signature Banner // TN-26</span>
+              <span id="flagWaveLabel">Wind: Breeze // Cobalt</span>
             </div>
 
-            <div class="flag-stage">
-              <svg id="heroFlagSvg" class="hero-flag-svg" viewBox="0 0 380 230" role="img" aria-label="Animated Technova 2026 Signature Flag">
-                <!-- Flagpole -->
+            <div class="flag-stage" id="flagStage" title="Click to fire a wind gust">
+              <svg id="heroFlagSvg" class="hero-flag-svg" viewBox="0 0 380 230" role="img" aria-label="Interactive waving Technova 2026 signature flag">
                 <rect x="16" y="14" width="10" height="202" fill="#171717" />
                 <circle cx="21" cy="14" r="9" fill="#D9FF43" stroke="#171717" stroke-width="3" />
-                <!-- Animated Waving Flag Body -->
                 <g id="flagFabricGroup">
                   <path id="flagStripeBase" d="M26 26 Q115 10 205 28 T356 24 L322 92 L356 162 Q265 178 180 158 T26 164 Z" fill="#D9FF43" stroke="#171717" stroke-width="4" stroke-linejoin="round" />
-                  <path id="flagStripeMid" d="M26 70 Q115 54 205 72 T340 68 L322 92 L338 116 Q255 130 180 112 T26 118 Z" fill="#FF7448" stroke="#171717" stroke-width="3" />
+                  <path id="flagStripeMid" d="M26 70 Q115 54 205 72 T340 68 L322 92 L338 116 Q255 128 180 112 T26 118 Z" fill="#FF7448" stroke="#171717" stroke-width="3" />
                   <circle id="flagEmblem" cx="118" cy="94" r="26" fill="#171717" />
                   <polygon points="118,76 124,89 138,91 127,100 130,114 118,107 106,114 109,100 98,91 112,89" fill="#B9A5FF" />
-                  <text x="172" y="100" font-family="Space Mono, monospace" font-weight="700" font-size="22" fill="#171717">TN//26</text>
+                  <rect x="164" y="76" width="96" height="32" fill="#171717" />
+                  <text x="212" y="98" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="18" fill="#D9FF43">TN//26</text>
                 </g>
               </svg>
             </div>
 
             <div class="hero-flag-footer">
-              <span style="color: var(--bg-offwhite); font-family: var(--font-mono); font-size: 0.72rem;">MOVE POINTER TO SHIFT FABRIC</span>
-              <button type="button" class="flag-mode-pill" id="flagColorToggle" data-cursor="SWITCH">SHIFT PALETTE</button>
+              <div class="flag-controls-group">
+                <button type="button" class="flag-mode-pill flag-mode-pill--gust" id="flagGustBtn" data-cursor="SNAP">Fire Gust</button>
+                <button type="button" class="flag-mode-pill" id="flagWindToggle" data-cursor="WIND">Wind Speed</button>
+              </div>
+              <button type="button" class="flag-mode-pill" id="flagColorToggle" data-cursor="COLOR">Palette</button>
             </div>
           </div>
 
-          <!-- Cell 3: Event Date & Venue -->
-          <div class="hero-meta-cell">
-            <span class="folded-label" style="background-color: var(--bg-offwhite);">CONFIRMED DATE</span>
-            <div class="hero-meta-date">15 DECEMBER 2026</div>
+          <!-- Cell 3: Live T-Minus Countdown & Venue Flip -->
+          <div class="hero-meta-cell" id="heroMetaCell">
+            <div class="meta-top-bar">
+              <span class="folded-label" style="background-color: var(--paper-fixed);" id="metaFaceLabel">T-Minus</span>
+              <button type="button" class="meta-switch-btn" id="metaSwitchBtn" data-cursor="FLIP">Show Venue</button>
+            </div>
+
+            <div id="countdownView">
+              <div class="countdown-grid tabular" aria-live="off">
+                <div class="countdown-unit">
+                  <span class="countdown-val" id="cdDays">16</span>
+                  <span class="countdown-lbl">Days</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-val" id="cdHours">00</span>
+                  <span class="countdown-lbl">Hrs</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-val" id="cdMins">00</span>
+                  <span class="countdown-lbl">Min</span>
+                </div>
+                <div class="countdown-unit">
+                  <span class="countdown-val" id="cdSecs">00</span>
+                  <span class="countdown-lbl">Sec</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="venueView" hidden>
+              <div style="font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; line-height: 0.95;">15 DECEMBER 2026</div>
+              <p style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; margin-top: 6px;">
+                09:00 AM IST Check-In • Main Tech Block &amp; Combat Cage
+              </p>
+            </div>
+
             <div class="hero-meta-loc">
-              ITM SKILLS UNIVERSITY<br />
-              NAVI MUMBAI, INDIA
+              ITM Skills University<br />
+              Navi Mumbai, Maharashtra
             </div>
           </div>
 
           <!-- Cell 4: Rotating Registration Stamp -->
           <div class="hero-stamp-cell">
-            <a href="#register" class="stamp-btn" aria-label="Register for Technova 2026" data-cursor="OPEN">
+            <a href="#register" class="stamp-btn" aria-label="Jump to registration pass forge" data-cursor="MINT">
               <svg class="stamp-ring" viewBox="0 0 140 140" aria-hidden="true">
                 <defs>
                   <path id="stampPath" d="M 70, 70 m -50, 0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0" />
                 </defs>
                 <circle cx="70" cy="70" r="64" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
                 <text font-family="Space Mono, monospace" font-weight="700" font-size="11.2" fill="#171717" letter-spacing="2.2">
-                  <textPath href="#stampPath">• TECHNOVA 2026 • REGISTER NOW </textPath>
+                  <textPath href="#stampPath">• TECHNOVA 2026 • CLAIM PASS </textPath>
                 </text>
               </svg>
               <span class="stamp-center">JOIN<br />↗</span>
             </a>
           </div>
 
-          <!-- Cell 5: Hero Bottom Strip & Scroll Indicator -->
+          <!-- Cell 5: Quick Arena Jump + Sticker Drop + Scroll Meter -->
           <div class="hero-scroll-bar">
             <div class="hero-pillars">
-              <span class="pillar-chip">01 CODESTORM</span>
-              <span class="pillar-chip">02 AI INNOVATORS</span>
-              <span class="pillar-chip">03 ROBOWARS</span>
+              <button type="button" class="pillar-chip" data-jump-arena="world-codestorm" data-cursor="JUMP">01 CodeStorm</button>
+              <button type="button" class="pillar-chip" data-jump-arena="world-ai" data-cursor="JUMP">02 AI Innovators</button>
+              <button type="button" class="pillar-chip" data-jump-arena="world-robowars" data-cursor="JUMP">03 RoboWars</button>
             </div>
-            <a href="#about" class="scroll-indicator" data-cursor="SCROLL">
-              <span>SCROLL DEPTH</span>
-              <span class="scroll-track-mini" aria-hidden="true">
-                <span class="scroll-track-fill" id="heroScrollFill"></span>
-              </span>
-              <span id="scrollPctLabel">0%</span>
-            </a>
+
+            <div class="hero-bar-right">
+              <button type="button" class="sticker-mini-btn" id="dropStickerBtn" data-cursor="STAMP">+ Drop Sticker</button>
+              <button type="button" class="sticker-mini-btn sticker-reset-btn" id="resetStickersBtn" data-cursor="RESET">Reset</button>
+              <a href="#about" class="scroll-indicator" data-cursor="SCROLL">
+                <span>Scroll</span>
+                <span class="scroll-track-mini" aria-hidden="true">
+                  <span class="scroll-track-fill" id="heroScrollFill"></span>
+                </span>
+                <span class="tabular" id="scrollPctLabel">0%</span>
+              </a>
+            </div>
           </div>
 
         </div>
@@ -213,205 +322,308 @@
     </section>
 
     <!-- =======================================================================
-         ANGULAR FLAG MARQUEE RIBBON
+         INTERACTIVE MARQUEE RIBBON
          ======================================================================= -->
-    <div class="marquee-ribbon-section" aria-hidden="true">
-      <div class="marquee-track-wrap">
+    <div class="marquee-ribbon-section">
+      <div class="marquee-track-wrap" id="marqueeWrap" role="button" tabindex="0" aria-label="Festival marquee banner — click to reverse scroll direction" data-cursor="FLIP DIR">
         <div class="marquee-track">
-          <span>INNOVATE. BUILD. COMPETE.</span><span class="marquee-flag-sep"></span>
-          <span>15 DECEMBER 2026</span><span class="marquee-flag-sep"></span>
-          <span>ITM SKILLS UNIVERSITY</span><span class="marquee-flag-sep"></span>
-          <span>CODESTORM</span><span class="marquee-flag-sep"></span>
-          <span>AI INNOVATORS</span><span class="marquee-flag-sep"></span>
-          <span>ROBOWARS</span><span class="marquee-flag-sep"></span>
-          <span>INNOVATE. BUILD. COMPETE.</span><span class="marquee-flag-sep"></span>
-          <span>15 DECEMBER 2026</span><span class="marquee-flag-sep"></span>
-          <span>ITM SKILLS UNIVERSITY</span><span class="marquee-flag-sep"></span>
-          <span>CODESTORM</span><span class="marquee-flag-sep"></span>
-          <span>AI INNOVATORS</span><span class="marquee-flag-sep"></span>
-          <span>ROBOWARS</span><span class="marquee-flag-sep"></span>
+          <span>INNOVATE. BUILD. COMPETE.</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>15 DECEMBER 2026</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>ITM SKILLS UNIVERSITY</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>CODESTORM</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>AI INNOVATORS</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>ROBOWARS</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>INNOVATE. BUILD. COMPETE.</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>15 DECEMBER 2026</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>ITM SKILLS UNIVERSITY</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>CODESTORM</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>AI INNOVATORS</span><span class="marquee-flag-sep" aria-hidden="true"></span>
+          <span>ROBOWARS</span><span class="marquee-flag-sep" aria-hidden="true"></span>
         </div>
       </div>
     </div>
 
     <!-- =======================================================================
-         ABOUT — INTERACTIVE MANIFESTO
+         BENTO LAB — MANIFESTO, MEMPHIS STUDIO & 7-TILE INTERACTIVE DASHBOARD
          ======================================================================= -->
     <section class="section-block" id="about" data-observe-section="about">
       <div class="container">
         <div class="section-label-row reveal-on-scroll">
-          <span class="flag-badge">01 // THE MANIFESTO</span>
-          <span class="section-code">SWISS EDITORIAL × EXPERIMENTAL LAB</span>
+          <span class="flag-badge">Interactive Bento Lab</span>
+          <span class="section-code">Press ⌘K anywhere for instant commands</span>
         </div>
 
         <div class="manifesto-grid">
-          <div class="manifesto-headline-box reveal-on-scroll">
-            <h2 class="manifesto-heading">
-              NOT JUST AN EVENT.<br />
-              A <span class="highlight-lime">PLAYGROUND</span> FOR IDEAS.
-            </h2>
-            <p class="manifesto-body">
-              TECHNOVA 2026 brings together curious minds, creative developers, and future innovators to explore technology through coding, artificial intelligence, and robotics.
-            </p>
+          <div class="manifesto-headline-box swiss-crosshair reveal-on-scroll">
+            <div>
+              <h2 class="manifesto-heading">
+                Not just an event.<br />
+                A <span class="highlight-lime">playground</span> for ideas.
+              </h2>
+              <p class="manifesto-body">
+                TECHNOVA 2026 brings curious developers, applied AI builders, and robotics engineers together for one full-throttle day of live problem solving, prototyping, and arena combat at ITM Skills University.
+              </p>
 
-            <!-- Flag-inspired inline SVG divider -->
-            <div class="flag-divider" aria-hidden="true">
-              <svg width="100%" height="24" viewBox="0 0 800 24" preserveAspectRatio="none">
-                <path d="M0 12 L240 12 L254 3 L268 21 L282 12 L800 12" fill="none" stroke="#171717" stroke-width="3" />
-                <polygon points="320,2 390,2 378,12 390,22 320,22" fill="#465CFF" stroke="#171717" stroke-width="2" />
-              </svg>
+              <div class="flag-divider" aria-hidden="true">
+                <svg width="100%" height="24" viewBox="0 0 800 24" preserveAspectRatio="none">
+                  <path d="M0 12 L240 12 L254 3 L268 21 L282 12 L800 12" fill="none" stroke="currentColor" stroke-width="3" />
+                  <polygon points="320,2 390,2 378,12 390,22 320,22" fill="#465CFF" stroke="#171717" stroke-width="2" />
+                </svg>
+              </div>
+            </div>
+
+            <div>
+              <div class="lens-tabs" role="tablist" aria-label="Focus lens selector">
+                <button type="button" class="lens-tab is-active" data-lens-tab="all" role="tab" aria-selected="true">All Disciplines</button>
+                <button type="button" class="lens-tab" data-lens-tab="code" role="tab" aria-selected="false">CodeStorm</button>
+                <button type="button" class="lens-tab" data-lens-tab="ai" role="tab" aria-selected="false">AI Innovators</button>
+                <button type="button" class="lens-tab" data-lens-tab="robotics" role="tab" aria-selected="false">RoboWars</button>
+              </div>
+              <div class="lens-output" id="lensOutput" aria-live="polite">
+                Three simultaneous arenas across campus: algorithmic problem solving, live AI product demos, and 8 kg combat robotics.
+              </div>
             </div>
           </div>
 
-          <!-- Interactive Memphis Geometric Panel -->
-          <div class="manifesto-memphis-panel reveal-on-scroll" data-parallax="0.06">
-            <svg class="memphis-svg-canvas" id="memphisToy" viewBox="0 0 300 190" role="img" aria-label="Interactive Memphis Geometric Sculpture" data-cursor="CLICK">
-              <circle cx="72" cy="70" r="42" fill="#D9FF43" stroke="#171717" stroke-width="3" />
-              <polygon points="150,24 225,148 95,148" fill="#465CFF" stroke="#171717" stroke-width="3" />
-              <rect x="200" y="34" width="66" height="66" fill="#B9A5FF" stroke="#171717" stroke-width="3" transform="rotate(14 233 67)" />
-              <path d="M24 162 Q 65 130, 106 162 T 188 162 T 272 162" fill="none" stroke="#171717" stroke-width="4" />
+          <div class="manifesto-memphis-panel reveal-on-scroll">
+            <div class="memphis-toolbar">
+              <span style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;">MEMPHIS STUDIO</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="memphis-mini-btn" id="memphisSpinBtn" data-cursor="SPIN">Spin</button>
+                <button type="button" class="memphis-mini-btn" id="memphisRemixBtn" data-cursor="REMIX">Remix All</button>
+              </div>
+            </div>
+
+            <svg class="memphis-svg-canvas" id="memphisToy" viewBox="0 0 300 190" role="img" aria-label="Interactive Memphis shapes — click any shape to recolor and rotate">
+              <circle class="memphis-shape" cx="72" cy="70" r="38" fill="#D9FF43" stroke="#171717" stroke-width="3" data-cursor="SHAPE" />
+              <polygon class="memphis-shape" points="150,24 222,146 92,146" fill="#465CFF" stroke="#171717" stroke-width="3" data-cursor="SHAPE" />
+              <rect class="memphis-shape" x="200" y="34" width="64" height="64" fill="#B9A5FF" stroke="#171717" stroke-width="3" data-cursor="SHAPE" />
+              <path class="memphis-shape" d="M24 164 Q 65 134, 106 164 T 188 164 T 272 164" fill="none" stroke="#171717" stroke-width="5" data-cursor="SHAPE" />
             </svg>
+
             <div class="memphis-caption">
-              TAP GEOMETRY TO REMIX COMPOSITIONS // CONTROLLED CHAOS
+              <span>Click shapes to mutate</span>
+              <span class="tabular" id="memphisMixCount">MIX #01</span>
             </div>
           </div>
 
-          <!-- Counters -->
-          <div class="counters-grid" id="countersGrid">
-            <div class="counter-card reveal-on-scroll" data-cursor="VIEW">
-              <div class="counter-num" data-counter-target="3" data-counter-pad="2">00</div>
-              <div class="counter-label">03 ACTIVITIES</div>
-            </div>
-            <div class="counter-card reveal-on-scroll" data-cursor="VIEW">
-              <div class="counter-num" data-counter-target="1" data-counter-pad="2">00</div>
-              <div class="counter-label">01 COMMUNITY</div>
-            </div>
-            <div class="counter-card reveal-on-scroll" data-cursor="VIEW">
-              <div class="counter-num" data-counter-infinity="true">00</div>
-              <div class="counter-label">INFINITE POSSIBILITIES</div>
-            </div>
+          <div class="counters-grid reveal-on-scroll" id="countersGrid">
+            <button type="button" class="counter-card" id="counterCard1" data-cursor="REPLAY">
+              <div class="counter-num tabular" data-counter-target="3" data-counter-pad="2">00</div>
+              <div class="counter-label">Competitive Arenas</div>
+            </button>
+            <button type="button" class="counter-card" id="counterCard2" data-cursor="REPLAY">
+              <div class="counter-num tabular" data-counter-target="1" data-counter-pad="2">00</div>
+              <div class="counter-label">Unified Builder Community</div>
+            </button>
+            <button type="button" class="counter-card" id="counterCard3" data-cursor="PULSE">
+              <div class="counter-num tabular" data-counter-infinity="true">00</div>
+              <div class="counter-label">Infinite Ideas &amp; Prototypes</div>
+            </button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- =======================================================================
-         FESTIVAL INFORMATION — DYNAMIC BENTO GRID
-         ======================================================================= -->
-    <section class="section-block" style="padding-top: 12px;">
-      <div class="container">
-        <div class="section-label-row reveal-on-scroll">
-          <span class="flag-badge" style="background-color: var(--electric-blue); color: var(--bg-offwhite);">02 // FESTIVAL ARCHITECTURE</span>
-          <span class="section-code">CLICK ANY TILE TO EXPAND SPECS</span>
-        </div>
-
-        <h2 class="bento-section-title reveal-on-scroll">FIVE PILLARS OF TECHNOVA 2026</h2>
+        <h2 class="bento-section-title reveal-on-scroll">Festival Bento Architecture</h2>
 
         <div class="info-bento-grid">
-          <!-- 01 -->
-          <article class="bento-card bento-card--01 reveal-on-scroll" tabindex="0" role="button" aria-expanded="false" data-bento-card data-cursor="OPEN">
+          <!-- Tile 01: Track Inspector -->
+          <article class="bento-card bento-card--01 swiss-crosshair reveal-on-scroll">
             <div>
               <div class="bento-card-header">
-                <span class="bento-num">01</span>
-                <span class="bento-expand-hint">+ EXPAND</span>
+                <span class="bento-tag">01 // Track Inspector</span>
+                <span style="font-family: var(--font-mono); font-size: 0.72rem;">TAP ARENA</span>
               </div>
-              <h3 class="bento-card-title">THREE ACTIVITIES</h3>
-              <p class="bento-card-body">Three distinct arenas built for algorithms, artificial intelligence, and autonomous hardware engineering.</p>
-              <div class="bento-pills-row">
-                <span class="bento-pill">CODESTORM</span>
-                <span class="bento-pill">AI INNOVATORS</span>
-                <span class="bento-pill">ROBOWARS</span>
+              <h3 class="bento-card-title" style="margin-top: 10px;">Three Competitive Arenas</h3>
+              <p class="bento-card-body">Select an arena pill below to inspect its format, team rules, and required stack.</p>
+            </div>
+
+            <div class="bento-pills-row">
+              <button type="button" class="bento-pill-btn is-active" data-bento-track="CodeStorm">01 CodeStorm</button>
+              <button type="button" class="bento-pill-btn" data-bento-track="AI Innovators">02 AI Innovators</button>
+              <button type="button" class="bento-pill-btn" data-bento-track="RoboWars">03 RoboWars</button>
+            </div>
+
+            <div class="bento-track-readout" aria-live="polite">
+              <div><span>DURATION</span><strong id="bentoTrackDuration">180 Mins</strong></div>
+              <div><span>TEAM SIZE</span><strong id="bentoTrackTeam">Solo / Duo</strong></div>
+              <div><span>ENVIRONMENT</span><strong id="bentoTrackStack">C++ / Py / Java</strong></div>
+            </div>
+          </article>
+
+          <!-- Tile 02: Interactive LED Sequencer Matrix Toy -->
+          <article class="bento-card bento-card--led reveal-on-scroll">
+            <div class="bento-card-header">
+              <span class="bento-tag" style="color: var(--acid-lime);">02 // Pixel Synth Matrix</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="led-btn" id="ledPlayBtn" data-cursor="PLAY">▶ Play</button>
+                <button type="button" class="led-btn" id="ledPresetBtn" data-cursor="PATTERN">Pattern</button>
+                <button type="button" class="led-btn" id="ledClearBtn" data-cursor="CLEAR">Clear</button>
               </div>
             </div>
-            <div class="bento-expand-panel">
-              <div class="bento-expand-inner">
-                <div class="bento-expand-content">
-                  Parallel tracks run simultaneously across ITM Skills University labs and the main combat arena. Pick your primary track during registration.
+
+            <div class="led-matrix-grid" id="ledMatrixGrid" role="group" aria-label="Interactive 12 by 5 pixel synthesizer grid"></div>
+
+            <div class="led-toolbar">
+              <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #D5D2C8;">Tap squares to paint • Enable SFX in header for synth</span>
+              <span class="tabular" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--acid-lime);" id="ledPresetLabel">PRESET: TN-26</span>
+            </div>
+          </article>
+
+          <!-- Tile 03: Instant Arena Matcher Quiz -->
+          <article class="bento-card bento-card--03 reveal-on-scroll">
+            <div>
+              <div class="bento-card-header">
+                <span class="bento-tag">03 // Arena Matcher</span>
+                <span style="font-family: var(--font-display); font-size: 2.2rem; line-height: 0.7;">∞</span>
+              </div>
+              <h3 class="bento-card-title" style="margin-top: 8px;">Which Track Fits You?</h3>
+            </div>
+
+            <div class="matcher-options">
+              <button type="button" class="matcher-btn" data-match-pick="CodeStorm">
+                <span>Fast algorithms &amp; O(n log n)</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="matcher-btn" data-match-pick="AI Innovators">
+                <span>Agents, vision &amp; live demos</span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" class="matcher-btn" data-match-pick="RoboWars">
+                <span>Motors, armor &amp; combat</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+
+            <div class="matcher-result" id="matcherResult" aria-live="polite">
+              <span id="matcherResultText">Pick a strength above</span>
+              <button type="button" id="matcherJumpBtn" style="text-decoration: underline; display: none;">Select ↗</button>
+            </div>
+          </article>
+
+          <!-- Tile 04: Tech × Craft Comparison Slider -->
+          <article class="bento-card bento-card--04 reveal-on-scroll">
+            <div>
+              <div class="bento-card-header">
+                <span class="bento-tag">04 // Tech × Craft</span>
+                <span class="tabular" style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;" id="comparePctLabel">50 / 50</span>
+              </div>
+              <h3 class="bento-card-title" style="margin-top: 8px;">Engineering Meets Design</h3>
+              <p class="bento-card-body" style="font-size: 0.85rem;">Drag divider or use ←/→ keys to blend code and craft.</p>
+            </div>
+
+            <div class="compare-stage" id="compareStage" role="slider" tabindex="0" aria-label="Compare raw engineering and visual craft" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" data-cursor="SLIDE">
+              <div class="compare-layer compare-layer--craft">
+                <span style="font-size: 0.7rem; font-weight: 700; background: #171717; color: #D9FF43; padding: 3px 7px; align-self: flex-end;">VISUAL CRAFT</span>
+                <div style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; line-height: 0.9; text-align: right;">BOLD<br />EXPERIENCE</div>
+              </div>
+              <div class="compare-layer compare-layer--code" id="compareCodeLayer">
+                <span style="font-size: 0.7rem; font-weight: 700; background: #465CFF; color: #F5F2E9; padding: 3px 7px; align-self: flex-start;">RAW CODE</span>
+                <div style="font-size: 0.76rem; line-height: 1.4;">
+                  const build = (idea) =&gt; {<br />
+                  &nbsp;&nbsp;return ship(idea, 2026);<br />
+                  };
                 </div>
+              </div>
+              <div class="compare-handle" id="compareHandle">
+                <span class="compare-knob">◀ ▶</span>
               </div>
             </div>
           </article>
 
-          <!-- 02 -->
-          <article class="bento-card bento-card--02 reveal-on-scroll" tabindex="0" role="button" aria-expanded="false" data-bento-card data-cursor="OPEN">
+          <!-- Tile 05: Run of Show + .ICS -->
+          <article class="bento-card bento-card--05 reveal-on-scroll">
             <div>
               <div class="bento-card-header">
-                <span class="bento-num">02</span>
-                <span class="bento-expand-hint">+ EXPAND</span>
+                <span class="bento-tag" style="color: var(--acid-lime);">05 // 15 Dec 2026</span>
+                <span style="font-family: var(--font-mono); font-size: 0.72rem;">IST</span>
               </div>
-              <h3 class="bento-card-title">ONE COMMUNITY</h3>
-              <p class="bento-card-body">Coders, designers, hardware hackers, and researchers sharing one experimental campus.</p>
-              <div class="bento-node-strip" aria-hidden="true">
-                <span class="bento-node-dot" style="background: var(--electric-blue);"></span>
-                <span class="bento-node-dot" style="background: var(--acid-lime);"></span>
-                <span class="bento-node-dot" style="background: var(--hot-orange);"></span>
-                <span class="bento-node-dot" style="background: var(--lavender);"></span>
-                <span class="bento-node-dot" style="background: var(--ink-black);"></span>
-              </div>
+              <h3 class="bento-card-title" style="margin-top: 8px;">Run of Show</h3>
             </div>
-            <div class="bento-expand-panel">
-              <div class="bento-expand-inner">
-                <div class="bento-expand-content">
-                  Open mentorship booths, live prototype demos, and cross-disciplinary networking sessions throughout the day.
-                </div>
-              </div>
+
+            <div class="schedule-tabs" role="tablist" aria-label="Schedule phases">
+              <button type="button" class="schedule-tab is-active" data-schedule-tab="morning" role="tab" aria-selected="true">Morning</button>
+              <button type="button" class="schedule-tab" data-schedule-tab="arenas" role="tab" aria-selected="false">Arenas</button>
+              <button type="button" class="schedule-tab" data-schedule-tab="finals" role="tab" aria-selected="false">Finals</button>
             </div>
+
+            <ul class="schedule-list tabular" id="scheduleList" aria-live="polite">
+              <li><span>09:00 AM</span><span>Pass Check-In &amp; Kit</span></li>
+              <li><span>10:00 AM</span><span>Opening Flag Ceremony</span></li>
+              <li><span>10:30 AM</span><span>All 3 Arenas Open</span></li>
+            </ul>
+
+            <button type="button" class="ics-btn" id="downloadIcsBtn" data-cursor="SAVE">
+              Download Calendar (.ICS) ↓
+            </button>
           </article>
 
-          <!-- 03 -->
-          <article class="bento-card bento-card--03 reveal-on-scroll" tabindex="0" role="button" aria-expanded="false" data-bento-card data-cursor="OPEN">
-            <div>
-              <div class="bento-card-header">
-                <span class="bento-num">03</span>
-                <span class="bento-expand-hint">+ EXPAND</span>
-              </div>
-              <div class="infinity-glyph" aria-hidden="true">∞</div>
-              <h3 class="bento-card-title" style="margin-top: 12px;">INFINITE POSSIBILITIES</h3>
-              <p class="bento-card-body">Break conventions, ship wild prototypes, and turn late-night sketches into live demos.</p>
+          <!-- Tile 06: Interactive Builder Pinboard -->
+          <article class="bento-card bento-card--pinboard reveal-on-scroll">
+            <div class="bento-card-header">
+              <span class="bento-tag">06 // Builder Pinboard</span>
+              <span style="font-family: var(--font-mono); font-size: 0.72rem;">LOCAL WALL</span>
             </div>
-            <div class="bento-expand-panel">
-              <div class="bento-expand-inner">
-                <div class="bento-expand-content">
-                  Bonus creativity awards for unconventional architecture, bold design craft, and real-world impact.
-                </div>
-              </div>
-            </div>
+            <h3 class="bento-card-title">What Are You Shipping?</h3>
+
+            <form class="pinboard-form" id="pinboardForm">
+              <label for="pinboardInput" class="sr-only">Share what you plan to build</label>
+              <input type="text" id="pinboardInput" class="pinboard-input" maxlength="64" placeholder="e.g. Autonomous rover or Rust solver..." />
+              <button type="submit" class="memphis-mini-btn" data-cursor="PIN">Pin Note</button>
+            </form>
+
+            <div class="pinboard-notes" id="pinboardNotes" aria-live="polite"></div>
           </article>
 
-          <!-- 04 -->
-          <article class="bento-card bento-card--04 reveal-on-scroll" tabindex="0" role="button" aria-expanded="false" data-bento-card data-cursor="OPEN">
-            <div>
-              <div class="bento-card-header">
-                <span class="bento-num">04</span>
-                <span class="bento-expand-hint">+ EXPAND</span>
+          <!-- Tile 07: Interactive Campus Route Schematic -->
+          <article class="bento-card bento-card--06 reveal-on-scroll">
+            <div class="bento-card-header" style="flex-wrap: wrap;">
+              <div>
+                <span class="bento-tag">07 // Campus Route Map</span>
+                <h3 class="bento-card-title" style="margin-top: 8px;">ITM Skills University Schematic</h3>
               </div>
-              <h3 class="bento-card-title">TECHNOLOGY MEETS CREATIVITY</h3>
-              <p class="bento-card-body">Where Swiss clarity, raw engineering, and playful experimentation collide on stage.</p>
-            </div>
-            <div class="bento-expand-panel">
-              <div class="bento-expand-inner">
-                <div class="bento-expand-content">
-                  Judges score both technical execution and visual/experiential clarity — every line of code and chassis weld counts.
-                </div>
+              <div class="campus-zone-pills">
+                <button type="button" class="campus-zone-btn is-active" data-zone-btn="zoneA">Zone A: CodeStorm</button>
+                <button type="button" class="campus-zone-btn" data-zone-btn="zoneB">Zone B: AI Studio</button>
+                <button type="button" class="campus-zone-btn" data-zone-btn="zoneC">Zone C: Combat Cage</button>
               </div>
             </div>
-          </article>
 
-          <!-- 05 -->
-          <article class="bento-card bento-card--05 reveal-on-scroll" tabindex="0" role="button" aria-expanded="false" data-bento-card data-cursor="OPEN">
-            <div>
-              <div class="bento-card-header">
-                <span class="bento-num" style="color: var(--acid-lime);">05</span>
-                <span class="bento-expand-hint">+ EXPAND</span>
+            <div class="campus-map-layout">
+              <div class="campus-svg-wrap">
+                <svg viewBox="0 0 640 190" role="img" aria-label="Campus floor schematic showing animated routes to CodeStorm, AI Studio, and RoboWars Combat Cage">
+                  <rect x="8" y="8" width="624" height="174" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
+                  <path id="campusRoutePath" class="campus-route-line" d="M 94 95 L 122 95" />
+                  <rect x="22" y="58" width="72" height="74" fill="#171717" />
+                  <text x="58" y="92" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="#D9FF43">CHECK</text>
+                  <text x="58" y="108" text-anchor="middle" font-family="Space Mono, monospace" font-size="10" font-weight="700" fill="#D9FF43">IN</text>
+
+                  <g class="campus-zone is-active" data-zone="zoneA" tabindex="0" role="button" aria-label="Zone A CodeStorm Labs" data-cursor="ROUTE">
+                    <rect class="zone-box" x="122" y="24" width="144" height="142" fill="#465CFF" stroke="#171717" stroke-width="3" />
+                    <text x="194" y="88" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#171717">ZONE A</text>
+                    <text x="194" y="108" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#171717">CODESTORM</text>
+                  </g>
+
+                  <g class="campus-zone" data-zone="zoneB" tabindex="0" role="button" aria-label="Zone B AI Studio" data-cursor="ROUTE">
+                    <rect class="zone-box" x="294" y="24" width="144" height="142" fill="#B9A5FF" stroke="#171717" stroke-width="3" />
+                    <text x="366" y="88" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#171717">ZONE B</text>
+                    <text x="366" y="108" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#171717">AI STUDIO</text>
+                  </g>
+
+                  <g class="campus-zone" data-zone="zoneC" tabindex="0" role="button" aria-label="Zone C RoboWars Cage" data-cursor="ROUTE">
+                    <rect class="zone-box" x="466" y="24" width="148" height="142" fill="#FF7448" stroke="#171717" stroke-width="3" />
+                    <text x="540" y="88" text-anchor="middle" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#171717">ZONE C</text>
+                    <text x="540" y="108" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#171717">ROBOWARS</text>
+                  </g>
+                </svg>
               </div>
-              <span class="bento-date-badge">15 DECEMBER 2026</span>
-              <h3 class="bento-card-title">SAVE THE DATE</h3>
-              <p class="bento-card-body" style="color: var(--soft-grey);">09:00 AM IST Check-In • ITM Skills University, Navi Mumbai.</p>
-            </div>
-            <div class="bento-expand-panel">
-              <div class="bento-expand-inner">
-                <div class="bento-expand-content" style="color: var(--acid-lime);">
-                  09:00 Check-In • 10:00 Opening Flag Ceremony • 10:30 Arenas Live • 17:30 Finals & Awards.
+
+              <div class="campus-zone-info" aria-live="polite">
+                <span class="flag-badge" id="zoneTitle">Zone A — CodeStorm Labs</span>
+                <p style="font-size: 0.88rem; line-height: 1.48;" id="zoneDesc">
+                  High-speed wired workstations with dual-boot Linux judges, isolated sandbox containers, and live scoreboard screens.
+                </p>
+                <div style="font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; border-top: 2px dashed currentColor; padding-top: 6px;" id="zoneSpecs">
+                  Floor 2 • Lab Block A • 180-Min Lockout
                 </div>
               </div>
             </div>
@@ -421,71 +633,86 @@
     </section>
 
     <!-- =======================================================================
-         ACTIVITIES — THREE UNIQUE INTERACTIVE WORLDS (#activities)
+         ACTIVITIES — THREE PLAYABLE ARENA WORLDS (#activities)
          ======================================================================= -->
     <section class="section-block" id="activities" data-observe-section="activities">
       <div class="container">
         <div class="section-label-row reveal-on-scroll">
-          <span class="flag-badge" style="background-color: var(--hot-orange); color: var(--ink-black);">03 // COMPETITIVE ARENAS</span>
-          <span class="section-code">CHOOSE YOUR BATTLEGROUND</span>
+          <span class="flag-badge" style="background-color: var(--hot-orange); color: var(--ink-fixed);">Playable Arenas</span>
+          <span class="section-code">Place BFS walls, fire neural signal packets &amp; test combat bots live</span>
         </div>
 
-        <h2 class="bento-section-title reveal-on-scroll">THREE INTERACTIVE WORLDS</h2>
+        <h2 class="bento-section-title reveal-on-scroll">Three Interactive Worlds</h2>
 
         <div class="activities-stack">
 
           <!-- 01 CODESTORM -->
-          <article class="activity-world world-codestorm reveal-on-scroll" data-activity-world>
+          <article class="activity-world world-codestorm reveal-on-scroll" id="world-codestorm" data-activity-world>
             <div class="activity-world-grid">
               <div class="activity-content">
                 <div>
                   <div class="activity-top-bar">
-                    <span class="flag-badge">COMPETITIVE PROGRAMMING</span>
+                    <span class="flag-badge">Competitive Programming</span>
                     <span class="activity-num-giant">01</span>
                   </div>
-                  <h3 class="activity-title">CODESTORM</h3>
+                  <h3 class="activity-title">CodeStorm</h3>
                   <p class="activity-desc">
-                    Challenge your coding skills by solving algorithmic problems against the clock.
+                    Solve algorithmic problems against the clock. Click cells on the live grid to build obstacle walls and watch Breadth-First Search compute the shortest path.
                   </p>
                 </div>
 
                 <div>
                   <div class="activity-actions">
                     <div class="flag-btn-wrap" data-magnetic>
-                      <button type="button" class="flag-btn" data-select-activity="CodeStorm" data-cursor="REGISTER">
-                        <span>REGISTER FOR CODESTORM</span>
+                      <button type="button" class="flag-btn" data-select-activity="CodeStorm" data-cursor="MINT">
+                        <span>Register for CodeStorm</span>
                         <span class="arrow-icon" aria-hidden="true">↗</span>
                       </button>
                     </div>
-                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="OPEN">
-                      + EVENT BRIEF
+                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="SPECS">
+                      + Event Brief
                     </button>
                   </div>
 
                   <div class="activity-expand-box">
                     <div class="activity-expand-inner">
                       <div class="activity-specs-grid">
-                        <div class="spec-box"><span class="spec-label">DURATION</span><strong>180 MINS</strong></div>
-                        <div class="spec-box"><span class="spec-label">FORMAT</span><strong>SOLO / DUO</strong></div>
-                        <div class="spec-box"><span class="spec-label">STACK</span><strong>C++ / PY / JAVA</strong></div>
+                        <div class="spec-box"><span class="spec-label">DURATION</span><strong>180 Mins</strong></div>
+                        <div class="spec-box"><span class="spec-label">FORMAT</span><strong>Solo / Duo</strong></div>
+                        <div class="spec-box"><span class="spec-label">STACK</span><strong>C++ / Py / Java</strong></div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="activity-visual" data-pointer-tilt>
+              <!-- Live BFS Pathfinding Sandbox + CLI -->
+              <div class="activity-visual">
                 <div class="terminal-card">
                   <div class="terminal-bar">
-                    <span>codestorm://arena.sh</span>
-                    <span>● ● ●</span>
+                    <span>codestorm://bfs_arena.cpp</span>
+                    <span>CLICK CELLS TO TOGGLE WALLS</span>
                   </div>
+
+                  <div class="bfs-grid" id="bfsGrid" role="group" aria-label="Interactive BFS pathfinding grid"></div>
+
                   <div class="terminal-body">
-                    <div>$ ./compile --opt=O3 solution.cpp</div>
-                    <div style="color: #B9A5FF;">[OK] 14/14 hidden tests passed</div>
-                    <div>$ benchmark --complexity</div>
-                    <div style="color: #F5F2E9;">Runtime: 0.012s | Memory: 4.1 MB</div>
-                    <div>$ status --rank <span class="terminal-cursor"></span></div>
+                    <div class="terminal-log" id="terminalLog" aria-live="polite">
+                      <div>$ ready: 10×4 weighted grid • click cells to place walls</div>
+                    </div>
+                    <div class="terminal-prompt-row">
+                      <label for="terminalInput" class="sr-only">Terminal command input</label>
+                      <span aria-hidden="true">$</span>
+                      <input type="text" id="terminalInput" class="terminal-input" placeholder="type: run, reset, rules, help, register" autocomplete="off" />
+                    </div>
+                  </div>
+
+                  <div class="terminal-actions-bar">
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <button type="button" class="sandbox-btn" id="runBfsBtn" data-cursor="BFS">▶ Run BFS</button>
+                      <button type="button" class="sandbox-btn" id="resetBfsBtn" style="background-color: var(--paper-fixed);" data-cursor="CLEAR">Reset Walls</button>
+                    </div>
+                    <span class="tabular" style="font-size: 0.7rem; color: #D5D2C8;" id="bfsStatLabel">PATH: READY</span>
                   </div>
                 </div>
               </div>
@@ -493,131 +720,213 @@
           </article>
 
           <!-- 02 AI INNOVATORS -->
-          <article class="activity-world world-ai reveal-on-scroll" data-activity-world>
+          <article class="activity-world world-ai reveal-on-scroll" id="world-ai" data-activity-world>
             <div class="activity-world-grid">
               <div class="activity-content">
                 <div>
                   <div class="activity-top-bar">
-                    <span class="flag-badge">ARTIFICIAL INTELLIGENCE</span>
+                    <span class="flag-badge">Artificial Intelligence</span>
                     <span class="activity-num-giant">02</span>
                   </div>
-                  <h3 class="activity-title">AI INNOVATORS</h3>
+                  <h3 class="activity-title">AI Innovators</h3>
                   <p class="activity-desc">
-                    Showcase creative AI-powered solutions to real-world problems.
+                    Build and demo applied ML &amp; agentic products for real-world problems. Trigger live animated signal packets through the neural graph and tune inference balance.
                   </p>
                 </div>
 
                 <div>
                   <div class="activity-actions">
                     <div class="flag-btn-wrap" data-magnetic>
-                      <button type="button" class="flag-btn flag-btn--black" data-select-activity="AI Innovators" data-cursor="REGISTER">
-                        <span>REGISTER FOR AI INNOVATORS</span>
+                      <button type="button" class="flag-btn flag-btn--black" data-select-activity="AI Innovators" data-cursor="MINT">
+                        <span>Register for AI Innovators</span>
                         <span class="arrow-icon" aria-hidden="true">↗</span>
                       </button>
                     </div>
-                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="OPEN">
-                      + EVENT BRIEF
+                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="SPECS">
+                      + Event Brief
                     </button>
                   </div>
 
                   <div class="activity-expand-box">
                     <div class="activity-expand-inner">
                       <div class="activity-specs-grid">
-                        <div class="spec-box"><span class="spec-label">FORMAT</span><strong>TEAM (1–4)</strong></div>
-                        <div class="spec-box"><span class="spec-label">STAGE</span><strong>LIVE PROTOTYPE</strong></div>
-                        <div class="spec-box"><span class="spec-label">FOCUS</span><strong>APPLIED ML / LLM</strong></div>
+                        <div class="spec-box"><span class="spec-label">FORMAT</span><strong>Team (1–4)</strong></div>
+                        <div class="spec-box"><span class="spec-label">STAGE</span><strong>Live Prototype</strong></div>
+                        <div class="spec-box"><span class="spec-label">FOCUS</span><strong>Applied ML / LLM</strong></div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="activity-visual" data-pointer-tilt>
-                <svg class="neural-svg" viewBox="0 0 320 220" role="img" aria-label="Interactive Neural Network Graphic">
-                  <g stroke="#171717" stroke-width="3">
-                    <line class="neural-link" x1="50" y1="50" x2="160" y2="40" />
-                    <line class="neural-link" x1="50" y1="50" x2="160" y2="110" />
-                    <line class="neural-link" x1="50" y1="110" x2="160" y2="40" />
-                    <line class="neural-link" x1="50" y1="110" x2="160" y2="180" />
-                    <line class="neural-link" x1="50" y1="170" x2="160" y2="110" />
-                    <line class="neural-link" x1="50" y1="170" x2="160" y2="180" />
-                    <line class="neural-link" x1="160" y1="40" x2="270" y2="80" />
-                    <line class="neural-link" x1="160" y1="110" x2="270" y2="80" />
-                    <line class="neural-link" x1="160" y1="110" x2="270" y2="150" />
-                    <line class="neural-link" x1="160" y1="180" x2="270" y2="150" />
-                  </g>
-                  <g>
-                    <circle class="neural-node" cx="50" cy="50" r="14" fill="#465CFF" stroke="#171717" stroke-width="3" />
-                    <circle class="neural-node" cx="50" cy="110" r="14" fill="#FF7448" stroke="#171717" stroke-width="3" />
-                    <circle class="neural-node" cx="50" cy="170" r="14" fill="#B9A5FF" stroke="#171717" stroke-width="3" />
-                    <circle class="neural-node" cx="160" cy="40" r="16" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
-                    <circle class="neural-node" cx="160" cy="110" r="18" fill="#171717" stroke="#F5F2E9" stroke-width="3" />
-                    <circle class="neural-node" cx="160" cy="180" r="16" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
-                    <rect class="neural-node" x="254" y="64" width="32" height="32" fill="#465CFF" stroke="#171717" stroke-width="3" />
-                    <rect class="neural-node" x="254" y="134" width="32" height="32" fill="#FF7448" stroke="#171717" stroke-width="3" />
-                  </g>
-                </svg>
+              <!-- Animated Neural Packet Playground -->
+              <div class="activity-visual">
+                <div class="neural-playground-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">
+                    <span>NEURAL SIGNAL LAB // TAP INPUT NODE</span>
+                    <button type="button" class="sandbox-btn" id="fireInferenceBtn" style="box-shadow: 2px 2px 0 #171717;" data-cursor="PULSE">Fire Signal</button>
+                  </div>
+
+                  <svg class="neural-svg" id="neuralSvg" viewBox="0 0 320 190" role="img" aria-label="Interactive Neural Network Playground">
+                    <g>
+                      <line class="neural-link is-firing" data-link-group="vision" x1="52" y1="38" x2="160" y2="36" />
+                      <line class="neural-link is-firing" data-link-group="vision" x1="52" y1="38" x2="160" y2="95" />
+                      <line class="neural-link" data-link-group="agents" x1="52" y1="95" x2="160" y2="36" />
+                      <line class="neural-link" data-link-group="agents" x1="52" y1="95" x2="160" y2="154" />
+                      <line class="neural-link" data-link-group="voice" x1="52" y1="152" x2="160" y2="95" />
+                      <line class="neural-link" data-link-group="voice" x1="52" y1="152" x2="160" y2="154" />
+                      <line class="neural-link is-firing" data-link-out x1="160" y1="36" x2="268" y2="66" />
+                      <line class="neural-link is-firing" data-link-out x1="160" y1="95" x2="268" y2="66" />
+                      <line class="neural-link is-firing" data-link-out x1="160" y1="95" x2="268" y2="126" />
+                      <line class="neural-link is-firing" data-link-out x1="160" y1="154" x2="268" y2="126" />
+                    </g>
+                    <g id="neuralPacketLayer"></g>
+
+                    <g class="neural-node-btn" data-ai-node="vision" tabindex="0" role="button" aria-label="Activate Vision Node" data-cursor="FIRE">
+                      <circle cx="52" cy="38" r="17" fill="#465CFF" stroke="#171717" stroke-width="3" />
+                      <text x="52" y="42" text-anchor="middle" font-family="Space Mono, monospace" font-size="8.5" font-weight="700" fill="#F5F2E9">VIS</text>
+                    </g>
+                    <g class="neural-node-btn" data-ai-node="agents" tabindex="0" role="button" aria-label="Activate Agents Node" data-cursor="FIRE">
+                      <circle cx="52" cy="95" r="17" fill="#FF7448" stroke="#171717" stroke-width="3" />
+                      <text x="52" y="99" text-anchor="middle" font-family="Space Mono, monospace" font-size="8.5" font-weight="700" fill="#171717">AGT</text>
+                    </g>
+                    <g class="neural-node-btn" data-ai-node="voice" tabindex="0" role="button" aria-label="Activate Voice Node" data-cursor="FIRE">
+                      <circle cx="52" cy="152" r="17" fill="#B9A5FF" stroke="#171717" stroke-width="3" />
+                      <text x="52" y="156" text-anchor="middle" font-family="Space Mono, monospace" font-size="8.5" font-weight="700" fill="#171717">VOX</text>
+                    </g>
+
+                    <circle cx="160" cy="36" r="14" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
+                    <circle cx="160" cy="95" r="17" fill="#171717" stroke="#F5F2E9" stroke-width="3" />
+                    <circle cx="160" cy="154" r="14" fill="#F5F2E9" stroke="#171717" stroke-width="3" />
+                    <rect x="252" y="50" width="32" height="32" fill="#465CFF" stroke="#171717" stroke-width="3" />
+                    <rect x="252" y="110" width="32" height="32" fill="#FF7448" stroke="#171717" stroke-width="3" />
+                    <text x="268" y="70" text-anchor="middle" font-family="Space Mono, monospace" font-size="8" font-weight="700" fill="#F5F2E9">DEMO</text>
+                    <text x="268" y="130" text-anchor="middle" font-family="Space Mono, monospace" font-size="8" font-weight="700" fill="#171717">LIVE</text>
+                  </svg>
+
+                  <label class="ai-controls-row" for="aiTempSlider">
+                    <span>PRECISION</span>
+                    <input type="range" id="aiTempSlider" min="1" max="100" value="40" />
+                    <span>CREATIVITY</span>
+                  </label>
+
+                  <div class="neural-readout" aria-live="polite">
+                    <div>
+                      <strong id="aiFocusLabel">Edge Vision Track</strong>
+                      <div id="aiPromptLabel">Real-time camera defect &amp; campus safety detection.</div>
+                    </div>
+                    <span class="flag-badge tabular" id="aiConfLabel">TEMP 0.40 • 96%</span>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
 
           <!-- 03 ROBOWARS -->
-          <article class="activity-world world-robowars reveal-on-scroll" data-activity-world>
+          <article class="activity-world world-robowars reveal-on-scroll" id="world-robowars" data-activity-world>
             <div class="activity-world-grid">
               <div class="activity-content">
                 <div>
                   <div class="activity-top-bar">
-                    <span class="flag-badge">ROBOTICS</span>
+                    <span class="flag-badge">Robotics</span>
                     <span class="activity-num-giant">03</span>
                   </div>
-                  <h3 class="activity-title">ROBOWARS</h3>
+                  <h3 class="activity-title">RoboWars</h3>
                   <p class="activity-desc">
-                    Design, build, and compete with robots in an exciting engineering challenge.
+                    Design, weld, and battle 8 kg combat robots inside a reinforced polycarbonate cage. Swap weapons, balance armor mass, and test strike mechanisms below.
                   </p>
                 </div>
 
                 <div>
                   <div class="activity-actions">
                     <div class="flag-btn-wrap" data-magnetic>
-                      <button type="button" class="flag-btn" data-select-activity="RoboWars" data-cursor="REGISTER">
-                        <span>REGISTER FOR ROBOWARS</span>
+                      <button type="button" class="flag-btn" data-select-activity="RoboWars" data-cursor="MINT">
+                        <span>Register for RoboWars</span>
                         <span class="arrow-icon" aria-hidden="true">↗</span>
                       </button>
                     </div>
-                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="OPEN">
-                      + EVENT BRIEF
+                    <button type="button" class="activity-details-toggle" data-toggle-activity aria-expanded="false" data-cursor="SPECS">
+                      + Event Brief
                     </button>
                   </div>
 
                   <div class="activity-expand-box">
                     <div class="activity-expand-inner">
                       <div class="activity-specs-grid">
-                        <div class="spec-box"><span class="spec-label">WEIGHT CLASS</span><strong>UP TO 8 KG</strong></div>
-                        <div class="spec-box"><span class="spec-label">CONTROL</span><strong>WIRED / RC</strong></div>
-                        <div class="spec-box"><span class="spec-label">ARENA</span><strong>POLYCARBONATE CAGE</strong></div>
+                        <div class="spec-box"><span class="spec-label">WEIGHT CLASS</span><strong>Up to 8 kg</strong></div>
+                        <div class="spec-box"><span class="spec-label">CONTROL</span><strong>Wired / RC</strong></div>
+                        <div class="spec-box"><span class="spec-label">ARENA</span><strong>Polycarbonate Cage</strong></div>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="activity-visual" data-pointer-tilt>
-                <svg width="290" height="220" viewBox="0 0 290 220" role="img" aria-label="Mechanical Robotics Gears Graphic">
-                  <!-- Large Gear -->
-                  <g class="gear-spin" style="transform-box: fill-box;">
-                    <circle cx="105" cy="110" r="54" fill="#FF7448" stroke="#F5F2E9" stroke-width="4" stroke-dasharray="14 8" />
-                    <circle cx="105" cy="110" r="32" fill="#171717" stroke="#D9FF43" stroke-width="3" />
-                    <circle cx="105" cy="110" r="10" fill="#D9FF43" />
-                  </g>
-                  <!-- Secondary Gear -->
-                  <g class="gear-spin-reverse" style="transform-box: fill-box;">
-                    <circle cx="206" cy="86" r="36" fill="#D9FF43" stroke="#F5F2E9" stroke-width="4" stroke-dasharray="11 7" />
-                    <circle cx="206" cy="86" r="16" fill="#171717" stroke="#FF7448" stroke-width="3" />
-                  </g>
-                  <!-- Industrial Badge -->
-                  <rect x="164" y="148" width="106" height="34" fill="#F5F2E9" stroke="#FF7448" stroke-width="3" />
-                  <text x="217" y="170" text-anchor="middle" font-family="Space Mono, monospace" font-weight="700" font-size="13" fill="#171717">TORQUE // MAX</text>
-                </svg>
+              <!-- Playable Combat Bot SVG Arena Simulator -->
+              <div class="activity-visual">
+                <div class="robo-lab-card">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">
+                    <span style="color: var(--acid-lime);">BOT ARENA // 8KG SPEC</span>
+                    <button type="button" class="sandbox-btn" id="roboTestBtn" style="box-shadow: 2px 2px 0 var(--hot-orange);" data-cursor="STRIKE">Test Weapon</button>
+                  </div>
+
+                  <div class="robo-weapon-row" role="group" aria-label="Select robot weapon">
+                    <button type="button" class="robo-weapon-btn is-active" data-robo-weapon="spinner">Drum Spinner</button>
+                    <button type="button" class="robo-weapon-btn" data-robo-weapon="flipper">Pneumatic Flipper</button>
+                    <button type="button" class="robo-weapon-btn" data-robo-weapon="wedge">Titanium Wedge</button>
+                  </div>
+
+                  <div class="robo-arena-stage">
+                    <svg width="100%" height="122" viewBox="0 0 320 122" role="img" aria-label="Animated Combat Robot Test Cage">
+                      <!-- Arena Floor Grid -->
+                      <rect x="4" y="4" width="312" height="114" fill="#14151B" stroke="#FF7448" stroke-width="2" />
+                      <line x1="10" y1="96" x2="310" y2="96" stroke="#343646" stroke-width="2" />
+
+                      <!-- Target Dummy Crate -->
+                      <rect id="roboTargetCrate" x="236" y="48" width="44" height="48" fill="#B9A5FF" stroke="#F5F2E9" stroke-width="2.5" />
+                      <text x="258" y="76" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" font-weight="700" fill="#171717">TARGET</text>
+
+                      <!-- Dynamic Player Robot -->
+                      <g class="robo-bot-group" id="roboBotGroup">
+                        <!-- Chassis -->
+                        <rect x="44" y="46" width="88" height="40" fill="#FF7448" stroke="#F5F2E9" stroke-width="2.5" />
+                        <circle cx="62" cy="90" r="10" fill="#D9FF43" stroke="#171717" stroke-width="2.5" />
+                        <circle cx="114" cy="90" r="10" fill="#D9FF43" stroke="#171717" stroke-width="2.5" />
+                        <text x="88" y="69" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" font-weight="700" fill="#171717" id="roboChassisTag">SPINNER</text>
+
+                        <!-- Weapon SVG Variants -->
+                        <g id="weaponSpinner" class="gear-spin">
+                          <circle cx="144" cy="66" r="16" fill="#D9FF43" stroke="#171717" stroke-width="3" stroke-dasharray="6 4" />
+                          <circle cx="144" cy="66" r="5" fill="#171717" />
+                        </g>
+                        <g id="weaponFlipper" class="robo-flipper-arm" style="display: none;">
+                          <polygon points="132,76 168,76 162,56 132,62" fill="#D9FF43" stroke="#171717" stroke-width="2.5" />
+                        </g>
+                        <g id="weaponWedge" style="display: none;">
+                          <polygon points="132,48 172,86 132,86" fill="#F5F2E9" stroke="#171717" stroke-width="2.5" />
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <label class="robo-slider-row" for="roboTorqueSlider">
+                    <span>TORQUE</span>
+                    <input type="range" id="roboTorqueSlider" min="1" max="100" value="55" />
+                    <span>SPEED</span>
+                  </label>
+
+                  <label class="robo-slider-row" for="roboArmorSlider">
+                    <span>ARMOR</span>
+                    <input type="range" id="roboArmorSlider" min="1" max="100" value="60" />
+                    <span>MASS</span>
+                  </label>
+
+                  <div class="robo-stats-strip tabular" aria-live="polite">
+                    <div><span>DRIVE RATIO</span><strong id="roboTorqueStat">18 Nm</strong></div>
+                    <div><span>WEAPON</span><strong id="roboWeaponStat">9,200 RPM</strong></div>
+                    <div><span>WEIGH-IN</span><strong id="roboWeightStat">7.5 / 8.0 KG</strong></div>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
@@ -627,171 +936,182 @@
     </section>
 
     <!-- =======================================================================
-         INTERACTIVE REGISTRATION SECTION (#register)
+         PASS FORGE & 3D FLIPPABLE LANYARD CREDENTIAL (#register)
          ======================================================================= -->
     <section class="section-block register-section" id="register" data-observe-section="register">
       <div class="container">
         <div class="section-label-row reveal-on-scroll">
-          <span class="flag-badge">04 // PARTICIPANT PASS</span>
-          <span class="section-code">15 DEC 2026 • ITM SKILLS UNIVERSITY</span>
+          <span class="flag-badge">Participant Pass Forge</span>
+          <span class="section-code">15 Dec 2026 • ITM Skills University</span>
         </div>
 
         <div class="register-layout">
-          <!-- Left Editorial Column + Live Pass Preview -->
           <div class="reveal-on-scroll">
             <h2 class="register-heading">
-              DON'T JUST WATCH.<br />
-              <span style="color: var(--electric-blue);">BE PART OF IT.</span>
+              Don't just watch.<br />
+              <span class="register-heading-accent">Be part of it.</span>
             </h2>
-            <p style="font-size: 1.05rem; max-width: 42ch; line-height: 1.55;">
-              Reserve your spot for TECHNOVA 2026. Select your competitive arena below and generate your official participant ID instantly.
+            <p style="font-size: 1.02rem; max-width: 44ch; line-height: 1.55;">
+              Reserve your spot for TECHNOVA 2026. Customize your pass texture, flip your credential to inspect check-in specs, and mint a downloadable vector pass.
             </p>
 
-            <!-- Live Interactive Pass Preview -->
-            <div class="live-pass-card" aria-live="polite">
-              <div class="live-pass-header">
-                <span>LIVE PASS PREVIEW // TN-2026</span>
-                <span style="color: var(--acid-lime);">STATUS: DRAFT</span>
+            <div class="pass-preview-wrap" id="passPreviewWrap">
+              <div class="pass-flip-inner" id="passFlipInner">
+                <!-- Front of Lanyard Pass -->
+                <div class="live-pass-card pass-pattern--diag" id="livePassCard" aria-live="polite">
+                  <div class="live-pass-lanyard-slot" aria-hidden="true"></div>
+                  <div class="live-pass-header">
+                    <span>OFFICIAL PASS // TN-2026</span>
+                    <span style="color: var(--acid-lime);">STATUS: DRAFT</span>
+                  </div>
+                  <div class="live-pass-name" id="previewName">YOUR NAME HERE</div>
+                  <div class="live-pass-role" id="previewRole">ROLE: SOLO HACKER</div>
+                  <div class="live-pass-meta-row">
+                    <span class="live-pass-activity" id="previewActivity">SELECT AN ACTIVITY</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.72rem; color: #D5D2C8;">NAVI MUMBAI • 15 DEC</span>
+                  </div>
+                  <div class="live-pass-barcode">
+                    <svg id="previewBarcodeSvg" width="160" height="28" viewBox="0 0 160 28" aria-hidden="true"></svg>
+                    <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--acid-lime);">ISU-2026</span>
+                  </div>
+                </div>
+
+                <!-- Back of Lanyard Pass -->
+                <div class="pass-back-card">
+                  <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; border-bottom: 2px solid #171717; padding-bottom: 8px;">
+                    <span>CHECK-IN BRIEF</span>
+                    <span>GATE A • 09:00 IST</span>
+                  </div>
+                  <div style="font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5;">
+                    <strong>BRING:</strong> College ID + Laptop/Bot Rig<br />
+                    <strong>VENUE:</strong> ITM Skills University, Navi Mumbai<br />
+                    <strong>NOTE:</strong> Present your TN26 Pass ID at Gate A.
+                  </div>
+                  <div style="font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; border-top: 2px dashed #171717; padding-top: 8px;">
+                    INNOVATE. BUILD. COMPETE. // TECHNOVA 2026
+                  </div>
+                </div>
               </div>
-              <div class="live-pass-name" id="previewName">YOUR NAME HERE</div>
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <span class="live-pass-activity" id="previewActivity">SELECT AN ACTIVITY</span>
-                <span style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--soft-grey);">NAVI MUMBAI • 15 DEC</span>
+            </div>
+
+            <div class="pass-controls-strip">
+              <div class="pass-pattern-group" role="group" aria-label="Pass texture pattern">
+                <button type="button" class="role-pick-pill is-active" data-pass-pattern="diag">Diagonal</button>
+                <button type="button" class="role-pick-pill" data-pass-pattern="dots">Dots</button>
+                <button type="button" class="role-pick-pill" data-pass-pattern="grid">Grid</button>
               </div>
+              <button type="button" class="role-pick-pill" id="flipPassBtn" data-cursor="FLIP">Flip Pass ↻</button>
             </div>
           </div>
 
-          <!-- Right Neo-Brutalist Form / Confirmation -->
           <div class="reveal-on-scroll">
             <div class="form-card" id="registrationCard">
               <form id="registrationForm" novalidate>
                 <div class="form-group" id="groupName">
                   <label class="form-label" for="fullName">
-                    <span>FULL NAME *</span>
-                    <span style="font-size: 0.72rem; opacity: 0.7;">REQUIRED</span>
+                    <span>Full Name *</span>
+                    <span style="font-size: 0.7rem; opacity: 0.7;">Required</span>
                   </label>
-                  <input
-                    type="text"
-                    id="fullName"
-                    name="fullName"
-                    class="form-input"
-                    placeholder="e.g. Aarav Sharma"
-                    autocomplete="name"
-                    required
-                  />
+                  <input type="text" id="fullName" name="fullName" class="form-input" placeholder="e.g. Aarav Sharma" autocomplete="name" required />
                   <span class="field-error" id="errorName" role="alert"></span>
                 </div>
 
                 <div class="form-group" id="groupEmail">
                   <label class="form-label" for="emailAddress">
-                    <span>EMAIL ADDRESS *</span>
-                    <span style="font-size: 0.72rem; opacity: 0.7;">VALID EMAIL</span>
+                    <span>Email Address *</span>
+                    <span style="font-size: 0.7rem; opacity: 0.7;">Valid email</span>
                   </label>
-                  <input
-                    type="email"
-                    id="emailAddress"
-                    name="emailAddress"
-                    class="form-input"
-                    placeholder="you@university.edu"
-                    autocomplete="email"
-                    required
-                  />
+                  <input type="email" id="emailAddress" name="emailAddress" class="form-input" placeholder="you@university.edu" autocomplete="email" required />
                   <span class="field-error" id="errorEmail" role="alert"></span>
                 </div>
 
                 <div class="form-group" id="groupActivity">
                   <span class="form-label" id="activityDropdownLabel">
-                    <span>ACTIVITY SELECTION *</span>
-                    <span style="font-size: 0.72rem; opacity: 0.7;">PICK 01 ARENA</span>
+                    <span>Activity Selection *</span>
+                    <span style="font-size: 0.7rem; opacity: 0.7;">Pick 1 arena</span>
                   </span>
                   <input type="hidden" id="selectedActivityInput" name="activity" value="" />
 
                   <div class="custom-select" id="customActivitySelect">
-                    <button
-                      type="button"
-                      class="custom-select-trigger"
-                      id="activitySelectTrigger"
-                      aria-haspopup="listbox"
-                      aria-expanded="false"
-                      aria-labelledby="activityDropdownLabel activitySelectText"
-                      data-cursor="SELECT"
-                    >
+                    <button type="button" class="custom-select-trigger" id="activitySelectTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="activityDropdownLabel activitySelectText" data-cursor="SELECT">
                       <span id="activitySelectText">Choose an activity...</span>
                       <span class="select-chevron" aria-hidden="true">▼</span>
                     </button>
 
                     <ul class="custom-select-menu" id="activitySelectMenu" role="listbox" tabindex="-1" aria-labelledby="activityDropdownLabel">
-                      <li class="custom-select-option" role="option" tabindex="0" data-value="CodeStorm" aria-selected="false">
-                        <span>CodeStorm</span>
-                        <span class="option-tag" style="background-color: var(--electric-blue);">01 // ALGORITHMS</span>
+                      <li class="custom-select-option" role="option" tabindex="-1" data-value="CodeStorm" aria-selected="false">
+                        <span class="custom-select-option-label">CodeStorm</span>
+                        <span class="option-tag" style="background-color: var(--electric-blue); color: var(--paper-fixed);">01 // Algorithms</span>
                       </li>
-                      <li class="custom-select-option" role="option" tabindex="0" data-value="AI Innovators" aria-selected="false">
-                        <span>AI Innovators</span>
-                        <span class="option-tag" style="background-color: var(--lavender); color: var(--ink-black);">02 // ARTIFICIAL INTEL</span>
+                      <li class="custom-select-option" role="option" tabindex="-1" data-value="AI Innovators" aria-selected="false">
+                        <span class="custom-select-option-label">AI Innovators</span>
+                        <span class="option-tag" style="background-color: var(--lavender); color: var(--ink-fixed);">02 // Artificial Intel</span>
                       </li>
-                      <li class="custom-select-option" role="option" tabindex="0" data-value="RoboWars" aria-selected="false">
-                        <span>RoboWars</span>
-                        <span class="option-tag" style="background-color: var(--hot-orange); color: var(--ink-black);">03 // ROBOTICS</span>
+                      <li class="custom-select-option" role="option" tabindex="-1" data-value="RoboWars" aria-selected="false">
+                        <span class="custom-select-option-label">RoboWars</span>
+                        <span class="option-tag" style="background-color: var(--hot-orange); color: var(--ink-fixed);">03 // Robotics</span>
                       </li>
                     </ul>
                   </div>
                   <span class="field-error" id="errorActivity" role="alert"></span>
                 </div>
 
-                <button type="submit" class="submit-btn-full" data-magnetic data-cursor="REGISTER">
-                  <span>CONFIRM REGISTRATION</span>
+                <div class="form-group">
+                  <span class="form-label">
+                    <span>Builder Role Badge</span>
+                    <span style="font-size: 0.7rem; opacity: 0.7;">Stamped on pass</span>
+                  </span>
+                  <input type="hidden" id="selectedRoleInput" name="role" value="Solo Hacker" />
+                  <div class="role-picker-row" role="group" aria-label="Select builder role badge">
+                    <button type="button" class="role-pick-pill is-active" data-pick-role="Solo Hacker">Solo Hacker</button>
+                    <button type="button" class="role-pick-pill" data-pick-role="Team Lead">Team Lead</button>
+                    <button type="button" class="role-pick-pill" data-pick-role="AI Architect">AI Architect</button>
+                    <button type="button" class="role-pick-pill" data-pick-role="Bot Builder">Bot Builder</button>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-btn-full" data-magnetic data-cursor="MINT">
+                  <span>Mint Official Pass</span>
                   <span aria-hidden="true">→</span>
                 </button>
               </form>
 
-              <div class="saved-registrations-bar" id="savedSummaryBar" style="display: none;">
-                <span id="savedCountText">0 SAVED PASSES ON THIS DEVICE</span>
-                <button type="button" id="clearSavedBtn" style="text-decoration: underline; font-weight: 700;">CLEAR LOCAL PASSES</button>
+              <div class="saved-wallet" id="savedWallet" hidden>
+                <div class="saved-wallet-header">
+                  <span id="savedCountText">0 SAVED PASSES ON THIS DEVICE</span>
+                  <button type="button" id="clearSavedBtn" style="text-decoration: underline;">Clear All</button>
+                </div>
+                <div class="saved-wallet-list" id="savedWalletList"></div>
               </div>
             </div>
 
-            <!-- Custom Confirmation Experience -->
             <div class="success-panel" id="successPanel" role="status" aria-live="polite">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <span class="flag-badge">OFFICIAL ENTRY CONFIRMED</span>
-                <span style="font-family: var(--font-mono); font-weight: 700; font-size: 0.78rem;">ITM SKILLS UNIVERSITY</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <span class="flag-badge">Official Entry Confirmed</span>
+                <span style="font-family: var(--font-mono); font-weight: 700; font-size: 0.76rem;">ITM SKILLS UNIVERSITY</span>
               </div>
 
               <h3 class="success-title">YOU'RE IN!</h3>
-              <p style="font-size: 1.05rem; font-weight: 600;">
-                Your registration has been successfully received.
+              <p style="font-size: 1.02rem; font-weight: 600;">
+                Your participant credential has been minted and saved locally on this device.
               </p>
 
               <div class="success-ticket">
-                <div>
-                  <span class="ticket-label">PARTICIPANT NAME</span>
-                  <span class="ticket-value" id="confirmName">—</span>
-                </div>
-                <div>
-                  <span class="ticket-label">SELECTED ACTIVITY</span>
-                  <span class="ticket-value" id="confirmActivity">—</span>
-                </div>
-                <div>
-                  <span class="ticket-label">UNIQUE REGISTRATION ID</span>
-                  <span class="ticket-value" id="confirmId" style="color: var(--electric-blue);">—</span>
-                </div>
-                <div>
-                  <span class="ticket-label">FESTIVAL BRANDING</span>
-                  <span class="ticket-value">TECHNOVA 2026 • 15 DEC</span>
-                </div>
+                <div><span class="ticket-label">PARTICIPANT NAME</span><span class="ticket-value" id="confirmName">—</span></div>
+                <div><span class="ticket-label">SELECTED ACTIVITY</span><span class="ticket-value" id="confirmActivity">—</span></div>
+                <div><span class="ticket-label">UNIQUE PASS ID</span><span class="ticket-value" id="confirmId" style="color: var(--electric-blue);">—</span></div>
+                <div><span class="ticket-label">BUILDER ROLE</span><span class="ticket-value" id="confirmRole">—</span></div>
               </div>
 
-              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
                 <div class="flag-btn-wrap" data-magnetic>
-                  <button type="button" class="flag-btn flag-btn--black" id="registerAnotherBtn" data-cursor="OPEN">
-                    <span>REGISTER ANOTHER</span>
+                  <button type="button" class="flag-btn flag-btn--black" id="registerAnotherBtn" data-cursor="NEW">
+                    <span>Mint Another</span>
                     <span class="arrow-icon" aria-hidden="true">↺</span>
                   </button>
                 </div>
-                <button type="button" class="activity-details-toggle" id="copyRegIdBtn" style="padding: 12px 16px;" data-cursor="COPY">
-                  COPY PASS ID
-                </button>
-                <span style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;">SAVED TO LOCALSTORAGE ✓</span>
+                <button type="button" class="activity-details-toggle" id="copyRegIdBtn" data-cursor="COPY">Copy Pass ID</button>
+                <button type="button" class="activity-details-toggle" id="downloadPassBtn" data-cursor="SVG">Download Pass (.SVG)</button>
               </div>
             </div>
           </div>
@@ -800,28 +1120,24 @@
     </section>
   </main>
 
-  <!-- =======================================================================
-       FOOTER — OVERSIZED EDITORIAL ENDING
-       ======================================================================= -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top-row reveal-on-scroll">
         <h2 class="footer-giant-title">
-          SEE YOU<br />
-          <span>AT TECHNOVA.</span>
+          See you<br />
+          <span>at Technova.</span>
         </h2>
 
         <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 18px;">
-          <!-- Decorative Waving Footer Flag -->
           <svg width="150" height="72" viewBox="0 0 150 72" aria-hidden="true">
             <rect x="4" y="6" width="6" height="60" fill="#F5F2E9" />
             <path d="M10 8 Q55 0 95 10 T144 8 L128 28 L144 48 Q98 54 60 44 T10 48 Z" fill="#FF7448" stroke="#F5F2E9" stroke-width="2.5" />
-            <text x="42" y="34" font-family="Space Mono, monospace" font-weight="700" font-size="13" fill="#171717">TN//2026</text>
+            <text x="42" y="34" font-family="Space Mono, monospace" font-weight="700" font-size="13" fill="#171717">TN//26</text>
           </svg>
 
           <div class="flag-btn-wrap" data-magnetic>
             <button type="button" class="flag-btn" id="backToTopBtn" data-cursor="TOP">
-              <span>BACK TO TOP</span>
+              <span>Back to Top</span>
               <span class="arrow-icon" aria-hidden="true">↑</span>
             </button>
           </div>
@@ -832,7 +1148,7 @@
         <div>
           <div style="color: var(--acid-lime); margin-bottom: 6px;">EVENT</div>
           <div>TECHNOVA 2026</div>
-          <div>INNOVATE. BUILD. COMPETE.</div>
+          <div>Innovate. Build. Compete.</div>
         </div>
         <div>
           <div style="color: var(--acid-lime); margin-bottom: 6px;">ORGANIZER</div>
@@ -852,6 +1168,8 @@
     </div>
   </footer>
 
+  <script src="js/core.js" defer></script>
+  <script src="js/arenas.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
